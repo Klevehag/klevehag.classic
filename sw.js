@@ -1,9 +1,7 @@
-// Klevehag Classic – service worker.
-// Höj numret nedan när du lagt in nya filer, så hämtas allt om.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'klevehag-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.json', 'integritet.html',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
@@ -21,7 +19,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   var sameOrigin = url.origin === self.location.origin;
   var fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (!sameOrigin && !fonts) return; // t.ex. Open Food Facts: aldrig cache
+  if (!sameOrigin && !fonts) return;
   if (fonts) {
     e.respondWith(caches.match(req).then(function (hit) {
       return hit || fetch(req).then(function (res) {
@@ -30,7 +28,6 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
-  // Egna filer: nätet först (nya versioner syns direkt), cache när du är offline.
   e.respondWith(fetch(req).then(function (res) {
     var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); return res;
   }).catch(function () {
